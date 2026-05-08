@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Manage Registrations — {{ tournament.name }}{% endblock %}
+
+{% block content %}
+<div style="margin-top:1.5rem;">
+  <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;">
+    <div>
+      <h1>Registrations</h1>
+      <p>{{ tournament.name }}</p>
+    </div>
+    <a href="{% url 'tournament_detail' tournament.pk %}" class="btn btn-outline btn-sm">Back to Event</a>
+  </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Player</th><th>Email</th><th>Registered</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ reg.player.full_name }}</td>
+          <td style="color:var(--text-muted);">{{ reg.player.email }}</td>
+          <td style="color:var(--text-muted);font-size:0.85rem;">{{ reg.registered_at|date:"d M Y, H:i" }}</td>
+          <td><span class="badge {% if reg.status == 'confirmed' %}badge-green{% elif reg.status == 'pending' %}badge-orange{% else %}badge-red{% endif %}">{{ reg.get_status_display }}</span></td>
+          <td>
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="reg_id" value="{{ reg.pk }}">
+              {% if reg.status != 'confirmed' %}
+                <button name="action" value="confirm" class="btn btn-primary btn-sm">Confirm</button>
+              {% endif %}
+              {% if reg.status != 'withdrawn' %}
+                <button name="action" value="withdraw" class="btn btn-outline btn-sm">Withdraw</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No registrations yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

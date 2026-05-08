@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div style="margin-top:1.5rem;">
+  <div class="page-header">
+    <h1>{{ user.full_name }}</h1>
+    <p>@{{ user.username }} &mdash; {{ user.email }}</p>
+  </div>
+  <div class="section-title">My Registrations</div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Event</th><th>Date</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for reg in user.registrations.all %}
+        <tr>
+          <td><a href="{% url 'tournament_detail' reg.tournament.pk %}">{{ reg.tournament.name }}</a></td>
+          <td style="color:var(--text-muted);">{{ reg.tournament.event_date|date:"d M Y" }}</td>
+          <td><span class="badge {% if reg.status == 'confirmed' %}badge-green{% elif reg.status == 'pending' %}badge-orange{% else %}badge-red{% endif %}">{{ reg.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" style="text-align:center;color:var(--text-muted);">You haven't registered for any events yet. <a href="{% url 'tournament_list' %}">Browse events</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

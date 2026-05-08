@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="margin-top:1.5rem;">
+  <div class="page-header">
+    <h1>{{ title }}</h1>
+  </div>
+  <div class="card form-card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Event Name *</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="form-error">{{ form.name.errors }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.venue.id_for_label }}">Venue *</label>
+            {{ form.venue }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.event_date.id_for_label }}">Event Date *</label>
+            {{ form.event_date }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.event_time.id_for_label }}">Start Time</label>
+            {{ form.event_time }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.registration_deadline.id_for_label }}">Registration Deadline *</label>
+            {{ form.registration_deadline }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.max_players.id_for_label }}">Max Players</label>
+            {{ form.max_players }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.format.id_for_label }}">Format</label>
+            {{ form.format }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.status.id_for_label }}">Status</label>
+            {{ form.status }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.entry_fee.id_for_label }}">Entry Fee (KES)</label>
+            {{ form.entry_fee }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.prize_info.id_for_label }}">Prize Info</label>
+            {{ form.prize_info }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.description.id_for_label }}">Description</label>
+          {{ form.description }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.poster.id_for_label }}">Event Poster</label>
+          {{ form.poster }}
+          <div class="form-help">Upload a poster image (JPG, PNG). Recommended size: 800x600px.</div>
+          {% if tournament.poster %}
+            <div style="margin-top:8px;">
+              <img src="{{ tournament.poster.url }}" style="height:80px;border-radius:4px;border:1px solid var(--border);">
+              <span style="font-size:0.8rem;color:var(--text-muted);margin-left:8px;">Current poster</span>
+            </div>
+          {% endif %}
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+          <button type="submit" class="btn btn-primary">Save Event</button>
+          {% if tournament %}
+            <a href="{% url 'tournament_detail' tournament.pk %}" class="btn btn-outline">Cancel</a>
+          {% else %}
+            <a href="{% url 'tournament_list' %}" class="btn btn-outline">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

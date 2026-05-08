@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Enter Result{% endblock %}
+
+{% block content %}
+<div style="margin-top:1.5rem;">
+  <div class="page-header">
+    <h1>Enter Result</h1>
+    <p>{{ match.tournament.name }} — {{ match.get_stage_display }}</p>
+  </div>
+  <div class="card form-card">
+    <div class="card-body">
+      <!-- Match header -->
+      <div style="display:flex;align-items:center;gap:1.5rem;padding:1rem;background:var(--bg);border-radius:6px;margin-bottom:1.5rem;">
+        <div style="flex:1;font-size:1.05rem;font-weight:bold;">{{ match.player1.full_name }}</div>
+        <div style="color:var(--text-muted);font-size:0.9rem;">vs</div>
+        <div style="flex:1;text-align:right;font-size:1.05rem;font-weight:bold;">{{ match.player2.full_name }}</div>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ match.player1.full_name }} Score</label>
+            {{ form.score_player1 }}
+          </div>
+          <div class="form-group">
+            <label>{{ match.player2.full_name }} Score</label>
+            {{ form.score_player2 }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Winner *</label>
+          {{ form.winner }}
+          {% if form.winner.errors %}<div class="form-error">{{ form.winner.errors }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Date/Time Played</label>
+          {{ form.played_at }}
+          <div class="form-help">Leave blank to use current time.</div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          {{ form.notes }}
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+          <button type="submit" class="btn btn-primary">Save Result</button>
+          <a href="{% url 'tournament_detail' match.tournament.pk %}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

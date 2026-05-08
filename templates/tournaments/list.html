@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Events{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:2rem;">
+  <div>
+    <h1>Pool Events &amp; Tournaments</h1>
+    <p>Browse upcoming events and register your spot.</p>
+  </div>
+  {% if user.is_staff %}
+    <a href="{% url 'create_tournament' %}" class="btn btn-primary">+ Create Event</a>
+  {% endif %}
+</div>
+
+{% if ongoing %}
+<div style="margin-bottom:2.5rem;">
+  <div class="section-title">Ongoing</div>
+  <div class="tournament-grid">
+    {% for t in ongoing %}{% include 'tournaments/_card.html' with tournament=t %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if upcoming %}
+<div style="margin-bottom:2.5rem;">
+  <div class="section-title">Upcoming Events</div>
+  <div class="tournament-grid">
+    {% for t in upcoming %}{% include 'tournaments/_card.html' with tournament=t %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if not upcoming and not ongoing %}
+  <div class="card" style="margin:2rem 0;">
+    <div class="card-body" style="text-align:center;padding:3rem;color:var(--text-muted);">
+      <div style="font-size:2.5rem;margin-bottom:1rem;">&#127921;</div>
+      <p>No upcoming events at the moment. Check back soon.</p>
+    </div>
+  </div>
+{% endif %}
+
+{% if completed %}
+<div>
+  <div class="section-title">Recent Results</div>
+  <div class="tournament-grid">
+    {% for t in completed %}{% include 'tournaments/_card.html' with tournament=t %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

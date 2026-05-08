@@ -1,0 +1,33 @@
+<div class="tournament-card">
+  {% if tournament.poster %}
+    <img src="{{ tournament.poster.url }}" alt="{{ tournament.name }}" class="poster">
+  {% else %}
+    <div class="poster-placeholder">&#127921;</div>
+  {% endif %}
+  <div class="card-info">
+    <div style="margin-bottom:6px;">
+      {% if tournament.status == 'registration_open' %}
+        <span class="badge badge-green">Registration Open</span>
+      {% elif tournament.status == 'ongoing' %}
+        <span class="badge badge-blue">Ongoing</span>
+      {% elif tournament.status == 'upcoming' %}
+        <span class="badge badge-gray">Coming Soon</span>
+      {% elif tournament.status == 'completed' %}
+        <span class="badge badge-gray">Completed</span>
+      {% elif tournament.status == 'cancelled' %}
+        <span class="badge badge-red">Cancelled</span>
+      {% endif %}
+    </div>
+    <h3><a href="{% url 'tournament_detail' tournament.pk %}">{{ tournament.name }}</a></h3>
+    <div class="meta-row">
+      <span class="meta-item">&#128197; {{ tournament.event_date|date:"D, d M Y" }}</span>
+      <span class="meta-item">&#128205; {{ tournament.venue }}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-item">&#128101; {{ tournament.registered_count }}/{{ tournament.max_players }} players</span>
+      {% if tournament.entry_fee %}
+        <span class="meta-item">KES {{ tournament.entry_fee }}</span>
+      {% endif %}
+    </div>
+  </div>
+</div>

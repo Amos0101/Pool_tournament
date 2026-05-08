@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}{{ tournament.name }}{% endblock %}
+
+{% block content %}
+<div style="margin-top:1.5rem;">
+
+  <!-- HERO -->
+  <div class="detail-hero">
+    <div>
+      {% if tournament.poster %}
+        <img src="{{ tournament.poster.url }}" alt="{{ tournament.name }}" class="detail-poster" style="max-height:320px;width:100%;object-fit:cover;">
+      {% else %}
+        <div class="poster-placeholder" style="height:220px;border-radius:6px;">&#127921;</div>
+      {% endif %}
+    </div>
+    <div class="detail-info">
+      <div style="margin-bottom:8px;">
+        {% if tournament.status == 'registration_open' %}
+          <span class="badge badge-green">Registration Open</span>
+        {% elif tournament.status == 'ongoing' %}
+          <span class="badge badge-blue">Ongoing</span>
+        {% elif tournament.status == 'upcoming' %}
+          <span class="badge badge-gray">Coming Soon</span>
+        {% elif tournament.status == 'completed' %}
+          <span class="badge badge-gray">Completed</span>
+        {% elif tournament.status == 'cancelled' %}
+          <span class="badge badge-red">Cancelled</span>
+        {% endif %}
+        <span class="badge badge-orange" style="margin-left:4px;">{{ tournament.get_format_display }}</span>
+      </div>
+      <h1>{{ tournament.name }}</h1>
+      {% if tournament.description %}
+        <p style="color:var(--text-muted);margin:0.75rem 0;">{{ tournament.description }}</p>
+      {% endif %}
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Date</label>
+          <span>{{ tournament.event_date|date:"l, d F Y" }}{% if tournament.event_time %} at {{ tournament.event_time|time:"H:i" }}{% endif %}</span>
+        </div>
+        <div class="info-item">
+          <label>Venue</label>
+          <span>{{ tournament.venue }}</span>
+        </div>
+        <div class="info-item">
+          <label>Players</label>
+          <span>{{ tournament.registered_count }} / {{ tournament.max_players }}</span>
+        </div>
+        <div class="info-item">
+          <label>Registration Deadline</label>
+          <span>{{ tournament.registration_deadline|date:"d M Y, H:i" }}</span>
+        </div>
+        {% if tournament.entry_fee %}
+        <div class="info-item">
+          <label>Entry Fee</label>
+          <span>KES {{ tournament.entry_fee }}</span>
+        </div>
+        {% endif %}
+        {% if tournament.prize_info %}
+        <div class="info-item">
+          <label>Prize</label>
+          <span>{{ tournament.prize_info }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ACTIONS -->
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;">
+        {% if user.is_authenticated %}
+          {% if tournament.is_registration_open %}
+            {% if user_registered %}
+              {% if user_registration.status == 'pending' %}
+                <span class="badge badge-orange" style="padding:8px 14px;font-size:0.85rem;">Registration Pending</span>
+              {% elif user_registration.status == 'confirmed' %}
+                <span class="badge badge-green" style="padding:8px 14px;font-size:0.85rem;">Registered &#10003;</span>
+              {% endif %}
+              <a href="{% url 'withdraw_from_tournament' tournament.pk %}" class="btn btn-outline btn-sm">Withdraw</a>
+            {% else %}
+              {% if tournament.spots_left > 0 %}
+                <a href="{% url 'register_for_tournament' tournament.pk %}" class="btn btn-primary">Register Now</a>
+                <span style="font-size:0.82rem;color:var(--text-muted);align-self:center;">{{ tournament.spots_left }} spot{{ tournament.spots_left|pluralize }} left</span>
+              {% else %}
+                <span class="badge badge-red" style="padding:8px 14px;">Tournament Full</span>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        {% else %}
+          {% if tournament.is_registration_open %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary">Login to Register</a>
+          {% endif %}
+        {% endif %}
+
+        {% if user.is_staff %}
+          <a href="{% url 'edit_tournament' tournament.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'manage_registrations' tournament.pk %}" class="btn btn-outline btn-sm">Manage Registrations</a>
+          <a href="{% url 'create_match' tournament.pk %}" class="btn btn-outline btn-sm">+ Match</a>
+          {% if not tournament.groups.exists %}
+            <a href="{% url 'generate_groups' tournament.pk %}" class="btn btn-outline btn-sm">Generate Groups</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <a href="?tab=matches" class="tab {% if request.GET.tab != 'players' and request.GET.tab != 'standings' %}active{% endif %}">Matches</a>
+    <a href="?tab=players" class="tab {% if request.GET.tab == 'players' %}active{% endif %}">Players ({{ tournament.registered_count }})</a>
+    {% if tournament.groups.exists %}
+      <a href="?tab=standings" class="tab {% if request.GET.tab == 'standings' %}active{% endif %}">Group Standings</a>
+    {% endif %}
+  </div>
+
+  <!-- MATCHES TAB -->
+  {% if request.GET.tab != 'players' and request.GET.tab != 'standings' %}
+    {% with matches=tournament.matches.all %}
+    {% if matches %}
+      {% regroup matches by get_stage_display as stage_list %}
+      {% for stage in stage_list %}
+        <div style="margin-bottom:2rem;">
+          <div class="section-title">{{ stage.grouper }}</div>
+          <div class="card">
+            <div class="card-body" style="padding:0;">
+              {% for match in stage.list %}
+              <div class="match-row" style="padding:12px 1.5rem;">
+                <div class="match-player {% if match.winner == match.player1 %}match-winner{% endif %}">
+                  {{ match.player1.full_name }}
+                </div>
+                <div class="match-score">
+                  {% if match.is_played %}{{ match.score_display }}{% else %}vs{% endif %}
+                </div>
+                <div class="match-player" style="text-align:right;{% if match.winner == match.player2 %}color:var(--accent);font-weight:bold;{% endif %}">
+                  {{ match.player2.full_name }}
+                </div>
+                {% if user.is_staff %}
+                  <div style="min-width:80px;text-align:right;">
+                    <a href="{% url 'enter_result' match.pk %}" class="btn btn-outline btn-sm">
+                      {% if match.is_played %}Edit{% else %}Result{% endif %}
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div style="color:var(--text-muted);text-align:center;padding:2.5rem;">No matches scheduled yet.</div>
+    {% endif %}
+    {% endwith %}
+  {% endif %}
+
+  <!-- PLAYERS TAB -->
+  {% if request.GET.tab == 'players' %}
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Player</th>
+            <th>Status</th>
+            <th>Registered</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in registrations %}
+          <tr>
+            <td style="color:var(--text-muted);">{{ forloop.counter }}</td>
+            <td>{{ reg.player.full_name }}</td>
+            <td><span class="badge {% if reg.status == 'confirmed' %}badge-green{% elif reg.status == 'pending' %}badge-orange{% else %}badge-red{% endif %}">{{ reg.get_status_display }}</span></td>
+            <td style="color:var(--text-muted);font-size:0.85rem;">{{ reg.registered_at|date:"d M Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No players registered yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <!-- STANDINGS TAB -->
+  {% if request.GET.tab == 'standings' %}
+    {% for group in groups %}
+    <div style="margin-bottom:2rem;">
+      <div class="section-title">{{ group.name }}</div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>P</th><th>W</th><th>L</th><th>D</th><th>Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in group.standings.all %}
+            <tr {% if forloop.counter <= 2 %}class="qualifying"{% endif %}>
+              <td class="standing-pos">{{ forloop.counter }}</td>
+              <td>{{ s.player.full_name }}</td>
+              <td>{{ s.played }}</td>
+              <td>{{ s.won }}</td>
+              <td>{{ s.lost }}</td>
+              <td>{{ s.drawn }}</td>
+              <td><strong>{{ s.points }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+</div>
+{% endblock %}
